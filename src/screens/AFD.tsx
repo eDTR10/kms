@@ -38,6 +38,8 @@ interface BudgetData {
   available_balance: number;
   total_obligation: number;
   remaining_obligation: number;
+  unobligated_balance?: number;
+  unpaid_obligations?: number;
   bur: number;
   target_bur: number;
   target_date: string;
@@ -326,6 +328,8 @@ export default function AFD() {
         params: {
           date_from: dateFrom || undefined,
           date_to: dateTo || undefined,
+          // Whole-year pick only: SAROs then count by the sheet they belong to.
+          year: year !== 'all' && quarter === 'all' ? year : undefined,
           cluster: cluster || undefined,
           saro_no: saroNo || undefined,
           pap_code: papCode || undefined,
@@ -347,7 +351,7 @@ export default function AFD() {
     return () => {
       cancelled = true;
     };
-  }, [dateFrom, dateTo, cluster, saroNo, papCode, reloadKey]);
+  }, [dateFrom, dateTo, year, quarter, cluster, saroNo, papCode, reloadKey]);
 
   const pickYear = (y: string) => {
     setYear(y);
@@ -516,9 +520,11 @@ export default function AFD() {
                     )}
                   </div>
                   <div className="rounded-[2rem] p-4 sm:p-6 space-y-3" style={{ background: '#1f2060' }}>
-                    <MetricRow icon={Landmark} label="Total Allotment:" value={data.total_saro} />
-                    <MetricRow icon={Wallet} label="Total Obligation:" value={data.total_obligation} />
-                    <MetricRow icon={Coins} label="Remaining Obligation:" value={data.remaining_obligation} />
+                    <MetricRow icon={Landmark} label="Allotment:" value={data.total_saro} />
+                    <MetricRow icon={Wallet} label="Obligations:" value={data.total_obligation} />
+                    <MetricRow icon={Banknote} label="Disbursements:" value={data.gross_disbursed} />
+                    <MetricRow icon={Coins} label="Unobligated Balances:" value={data.unobligated_balance ?? data.remaining_obligation} />
+                    <MetricRow icon={Scale} label="Unpaid Obligations:" value={data.unpaid_obligations ?? data.total_obligation - data.gross_disbursed} />
                   </div>
                 </div>
                 <div className="rounded-[2rem] px-5 sm:px-10 py-6 flex flex-wrap items-center justify-between gap-6 text-white" style={{ background: NAVY }}>
